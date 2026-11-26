@@ -1,0 +1,54 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Start exp-3 Server (Node.js - Port 3001)",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "program": "${workspaceFolder}/exp-3/server.js",
+            "cwd": "${workspaceFolder}/exp-3"
+        },
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "Start exp-2 Server (Node.js - Port 3000)",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "program": "${workspaceFolder}/exp-2/server.js",
+            "cwd": "${workspaceFolder}/exp-2"
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome (http://localhost:3001)",
+            "url": "http://localhost:3001",
+            "webRoot": "${workspaceFolder}/exp-3"
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome (http://localhost:5173)",
+            "url": "http://localhost:5173",
+            "webRoot": "${workspaceFolder}/exp-3/exp4"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Run exp-3 (Server + Chrome)",
+            "configurations": [
+                "Start exp-3 Server (Node.js - Port 3001)",
+                "Launch Chrome (http://localhost:3001)"
+            ]
+        },
+        {
+            "name": "Run exp-2 (Server + Chrome)",
+            "configurations": [
+                "Start exp-2 Server (Node.js - Port 3000)"
+            ]
+        }
+    ]
+}

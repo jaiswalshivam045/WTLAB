@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dining Management System</title>
+    <style>
+        /* Base page styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4efe2;
+            color: #4a3b32;
+            margin: 0;
+            padding: 30px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            box-sizing: border-box;
+            border: 1px solid #dcd5c5;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #5c3a21;
+            font-size: 28px;
+            margin: 0 0 6px 0;
+            font-weight: bold;
+        }
+
+        .header p {
+            color: #8c7662;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* ==================== CONFIGURATION INPUT BOXES ==================== */
+        .control-panel {
+            background-color: #faf6eb;
+            border: 1px solid #e8e2d2;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .control-panel h3 {
+            margin: 0 0 16px 0;
+            font-size: 15px;
+            color: #5c3a21;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .input-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-item label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #6d5440;
+        }
+
+        .input-item input {
+            padding: 8px 12px;
+            font-size: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            color: #334155;
+            background-color: #ffffff;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .input-item input:focus {
+            border-color: #a76a3d;
+        }
+
+        /* Summary Stats bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background-color: #faf6eb;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid #e8e2d2;
+        }
+
+        .stat-item {
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            color: #6d5440;
+            font-weight: normal;
+        }
+
+        .stat-item:not(:last-child) {
+            border-right: 1px solid #e8e2d2;
+        }
+
+        .stat-item strong {
+            color: #5c3a21;
+            font-weight: bold;
+        }
+
+        /* ==================== CANVAS HALL (WOODEN BEIGE THEME) ==================== */
+        .hall-container {
+            border: 2px solid #b4936a;
+            border-radius: 8px;
+            background-color: #faf2df;
+            background-image: 
+                linear-gradient(rgba(217, 196, 161, 0.4) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(217, 196, 161, 0.4) 1px, transparent 1px);
+            background-size: 20px 20px;
+            position: relative;
+            margin: 0 auto 24px auto;
+            box-sizing: border-box;
+            transition: width 0.3s ease, height 0.3s ease;
+        }
+
+        .hall-title {
+            text-align: center;
+            color: #5c3a21;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding-top: 10px;
+            text-transform: uppercase;
+        }
+
+        /* Table Group Container styling */
+        .table-group {
+            position: absolute;
+            width: 200px;
+            height: 130px;
+            box-sizing: border-box;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Circular Table shape styling (3D Wood look) */
+        .table {
+            background: radial-gradient(circle at 35% 35%, #a76a3d, #6d3a1a);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.25), inset -2px -2px 6px rgba(0,0,0,0.4);
+            border: 1px solid #4a250f;
+            position: absolute;
+            left: 60px;
+            top: 25px;
+            width: 80px;
+            height: 80px;
+            box-sizing: border-box;
+        }
+
+        .table-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .table-dim {
+            font-size: 9px;
+            color: #fcd34d;
+            margin: 1px 0;
+        }
+
+        .table-seats {
+            font-size: 8px;
+            color: #ffd59a;
+        }
+
+        /* Circular Chairs (Wood Stool symbol look) */
+        .chair {
+            background: radial-gradient(circle at 35% 35%, #e0984f, #a26023);
+            width: 18px;
+            height: 18px;
+            border-radius: 6px;
+            position: absolute;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            border: 1px solid #7c4110;
+            box-sizing: border-box;
+        }
+
+        /* Entrance Bar bottom */
+        .entrance-bar {
+            background-color: #a27443;
+            color: #ffffff;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            line-height: 30px;
+            height: 30px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: absolute;
+            left: 20px;
+            bottom: 12px;
+            right: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        /* Specs Table styling */
+        .table-specs-title {
+            color: #5c3a21;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .specs-table th {
+            background-color: #8c6b4f;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: left;
+            padding: 10px 12px;
+            border: 1px solid #b4936a;
+        }
+
+        .specs-table td {
+            padding: 8px 12px;
+            border: 1px solid #dcd5c5;
+            color: #4a3b32;
+        }
+
+        .specs-table tr:nth-child(even) {
+            background-color: #faf6eb;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #8c7662;
+            margin-top: 24px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Page Container -->
+    <div class="container">
+        
+        <!-- Header -->
+        <div class="header">
+            <h1>Dining Management System</h1>
+            <p>Interactive Floor Planner & Dynamic Seating Arrangement</p>
+        </div>
+
+        <!-- Customization Control Panel -->
+        <div class="control-panel">
+            <h3>Enter Dynamic Layout Options</h3>
+            <div class="input-grid">
+                <!-- Hall Length Input -->
+                <div class="input-item">
+                    <label for="hall-length">Hall Length (m):</label>
+                    <input type="number" id="hall-length" value="15" min="6" max="30" oninput="drawFloorPlan()">
+                </div>
+                <!-- Hall Width Input -->
+                <div class="input-item">
+                    <label for="hall-width">Hall Width (m):</label>
+                    <input type="number" id="hall-width" value="10" min="6" max="20" oninput="drawFloorPlan()">
+                </div>
+                <!-- Table Count Input -->
+                <div class="input-item">
+                    <label for="table-count">Number of Tables:</label>
+                    <input type="number" id="table-count" value="4" min="1" max="12" oninput="drawFloorPlan()">
+                </div>
+                <!-- Chair Count Input -->
+                <div class="input-item">
+                    <label for="chair-count">Chairs per Table:</label>
+                    <input type="number" id="chair-count" value="5" min="1" max="10" oninput="drawFloorPlan()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Stats bar -->
+        <div class="stats-bar">
+            <div class="stat-item"><strong>Hall Size:</strong> <span id="stat-hall-size">15m × 10m</span></div>
+            <div class="stat-item"><strong>Total Tables:</strong> <span id="stat-total-tables">4 Tables</span></div>
+            <div class="stat-item"><strong>Chair Style:</strong> Circular Stool</div>
+        </div>
+
+        <!-- Blueprint Hall Canvas -->
+        <div class="hall-container" id="hall-canvas">
+            <div class="hall-title">Restaurant Dining Hall Floor Plan</div>
+
+            <!-- Entrance Bar (Stretches across bottom dynamically) -->
+            <div class="entrance-bar">↓ Main Entrance / Exit ↓</div>
+        </div>
+
+        <!-- Dynamic Specifications Table -->
+        <div class="table-specs-title">Table & Seating Arrangement Specifications</div>
+        <table class="specs-table">
+            <thead>
+                <tr>
+                    <th>Table No</th>
+                    <th>Table Type</th>
+                    <th>Dimensions</th>
+                    <th>Chair Size</th>
+                    <th>Current Capacity</th>
+                </tr>
+            </thead>
+            <tbody id="specs-tbody">
+                <!-- Spatially populated by Javascript -->
+            </tbody>
+        </table>
+
+        <!-- Footer -->
+        <div class="footer">Made using HTML and CSS</div>
+
+    </div>
+
+    <!-- Live redrawing logic -->
+    <script>
+        function drawFloorPlan() {
+            // Get inputs
+            const length = parseFloat(document.getElementById('hall-length').value) || 15;
+            const width = parseFloat(document.getElementById('hall-width').value) || 10;
+            const tableCount = parseInt(document.getElementById('table-count').value) || 1;
+            const chairCount = parseInt(document.getElementById('chair-count').value) || 1;
+
+            // 1. Update stats bar indicators
+            document.getElementById('stat-hall-size').innerText = length + 'm × ' + width + 'm';
+            document.getElementById('stat-total-tables').innerText = tableCount + ' Tables';
+
+            // 2. Resize the canvas container (Scale: 1m = 45px)
+            const scale = 45;
+            const canvas = document.getElementById('hall-canvas');
+            const canvasWidth = length * scale;
+            const canvasHeight = width * scale;
+            
+            canvas.style.width = canvasWidth + 'px';
+            canvas.style.height = canvasHeight + 'px';
+
+            // 3. Clear existing table groups
+            const existingGroups = canvas.querySelectorAll('.table-group');
+            existingGroups.forEach(group => group.remove());
+
+            // 4. Calculate grid division for tables placement
+            const cols = Math.ceil(Math.sqrt(tableCount)) || 1;
+            const rows = Math.ceil(tableCount / cols) || 1;
+
+            const cellWidth = canvasWidth / cols;
+            const cellHeight = (canvasHeight - 45) / rows; // leave space at bottom for exit bar
+
+            let tableNum = 0;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (tableNum >= tableCount) break;
+                    tableNum++;
+
+                    // Determine center of cell
+                    const centerX = c * cellWidth + cellWidth / 2;
+                    const centerY = r * cellHeight + cellHeight / 2;
+
+                    // Create table group container
+                    const group = document.createElement('div');
+                    group.className = 'table-group';
+                    group.style.left = (centerX - 100) + 'px';
+                    group.style.top = (centerY - 65) + 'px';
+
+                    // Add Table Body (Circular Wood Design)
+                    const tableObj = document.createElement('div');
+                    tableObj.className = 'table';
+                    tableObj.innerHTML = `
+                        <div class="table-title">T${tableNum}</div>
+                        <div class="table-dim">Dia: 120cm</div>
+                        <div class="table-seats">${chairCount} Seats</div>
+                    `;
+                    group.appendChild(tableObj);
+
+                    // Add chairs dynamically in a circle around the table (Trigonometric distribution)
+                    for (let ch = 0; ch < chairCount; ch++) {
+                        const chairObj = document.createElement('div');
+                        chairObj.className = 'chair';
+
+                        // Arrange chairs in a circle (start from top center)
+                        const angle = (ch * 2 * Math.PI / chairCount) - Math.PI / 2;
+                        const radius = 52; // distance from center of table to chair center
+                        const chairX = 100 + radius * Math.cos(angle) - 9; // 9 is half chair width (18/2)
+                        const chairY = 65 + radius * Math.sin(angle) - 9;  // 9 is half chair height (18/2)
+
+                        chairObj.style.left = chairX + 'px';
+                        chairObj.style.top = chairY + 'px';
+                        group.appendChild(chairObj);
+                    }
+
+                    canvas.appendChild(group);
+                }
+            }
+
+            // 5. Populate specs table rows dynamically
+            const tbody = document.getElementById('specs-tbody');
+            tbody.innerHTML = '';
+            for (let i = 1; i <= tableCount; i++) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><b>Table T${i}</b></td>
+                    <td>Circular Table</td>
+                    <td>Diameter 120cm × 75cm</td>
+                    <td>Diameter 35cm (Stool)</td>
+                    <td><b>${chairCount} Seats</b></td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        // Draw initially
+        window.onload = drawFloorPlan;
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Express.js Customer Dining Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-titles">
+                    <div class="header-badge-row">
+                        <span class="exp-badge" style="background: #0284c7;">Express.js Project</span>
+                        <span class="system-badge" id="server-status-badge">⚡ Checking Express Server...</span>
+                    </div>
+                    <h1>Express.js Customer Dining Registration System</h1>
+                    <p class="header-subtitle">Powered by Express.js REST API: Enforcing Unique Customer ID, Full CRUD (Add, Update, Delete) & ALTER TABLE Operations</p>
+                </div>
+                <div class="header-nav-links">
+                    <a href="../exp1/index.html" class="nav-exp-link">Experiment 1</a>
+                    <a href="../exp-2/index.html" class="nav-exp-link">Experiment 2</a>
+                    <a href="http://localhost:3001" target="_blank" rel="noopener noreferrer" class="nav-exp-link">Experiment 3 API</a>
+                    <a href="index.html" class="nav-exp-link active">Express.js</a>
+                    <a href="http://localhost:5173" target="_blank" rel="noopener noreferrer" class="nav-exp-link">Experiment 4 (React)</a>
+                    <a href="../index.html" class="nav-portal-link">← Lab Portal</a>
+                </div>
+            </div>
+            
+            <!-- Tab Navigation Bar -->
+            <nav class="tab-nav">
+                <button class="tab-btn active" id="tab-btn-registrations" onclick="switchTab('registrations')">
+                    📋 Customer Directory & Simulator
+                </button>
+                <button class="tab-btn" id="tab-btn-modify" onclick="switchTab('modify')">
+                    ✏️ Update & Modify Hub
+                </button>
+                <button class="tab-btn" id="tab-btn-alter" onclick="switchTab('alter')">
+                    🛠️ ALTER TABLE & SQL Console
+                </button>
+            </nav>
+        </header>
+
+        <!-- Notification Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: REGISTRATIONS, SIMULATOR & DIRECTORY -->
+        <!-- ========================================== -->
+        <div id="tab-view-registrations" class="tab-view active">
+            
+            <div class="app-body">
+                
+                <!-- LEFT COLUMN: ADD REGISTRATION FORM -->
+                <div class="left-column">
+                    
+                    <div class="card">
+                        <div class="card-title-row">
+                            <h2>➕ Add Customer Registration</h2>
+                            <span class="constraint-pill">🔑 Primary Key: Customer ID (Unique)</span>
+                        </div>
+                        <p class="card-desc">Add a new customer. The Express.js backend strictly validates that Customer ID is unique.</p>
+
+                        <form id="registration-form" onsubmit="handleRegistrationSubmit(event)">
+                            
+                            <!-- Customer ID Field with live uniqueness check -->
+                            <div class="form-group customer-id-group">
+                                <div class="label-row">
+                                    <label for="cust-id">Customer ID (Unique Identifier): <span class="req-star">*</span></label>
+                                    <button type="button" class="btn-gen-id" onclick="generateNextCustomerId()">⚡ Auto-Generate Unique ID</button>
+                                </div>
+                                <div class="input-with-status">
+                                    <input 
+                                        type="text" 
+                                        id="cust-id" 
+                                        placeholder="e.g. CUST-1004" 
+                                        required 
+                                        autocomplete="off"
+                                        oninput="onCustomerIdInput(this.value)"
+                                    >
+                                    <span id="id-status-badge" class="id-status-badge neutral">Enter ID</span>
+                                </div>
+                                <div id="id-feedback" class="id-feedback">Each customer must have an exclusive, unique identifier.</div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cust-name">Customer Name: <span class="req-star">*</span></label>
+                                    <input type="text" id="cust-name" placeholder="Full Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cust-phone">Phone Number (10 Digits): <span class="req-star">*</span></label>
+                                    <input 
+                                        type="tel" 
+                                        id="cust-phone" 
+                                        placeholder="10-digit number" 
+                                        maxlength="10" 
+                                        minlength="10" 
+                                        pattern="[0-9]{10}" 
+                                        title="Phone number must be exactly 10 digits" 
+                                        required
+                                    >
+                                    <small class="field-hint">Can be modified later via the Update panel.</small>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cust-email">Email Address (Optional):</label>
+                                    <input type="email" id="cust-email" placeholder="customer@example.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cust-age">🎂 Customer Age (Exp-3 Key):</label>
+                                    <div style="display: flex; gap: 6px; align-items: center;">
+                                        <input type="number" id="cust-age" placeholder="e.g. 25" min="1" max="120" style="flex: 1;">
+                                        <button type="button" class="btn-age-step" onclick="adjustRegAge(-1)">-1</button>
+                                        <button type="button" class="btn-age-step" onclick="adjustRegAge(1)">+1</button>
+                                    </div>
+                                    <small class="field-hint">Stored exclusively in Exp-3 (excluded from Exp-2).</small>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="event-date">Event Date: <span class="req-star">*</span></label>
+                                    <input type="date" id="event-date" required>
+                                </div>
+                            </div>
+
+                            <!-- Dimension Selector -->
+                            <div class="form-group">
+                                <label>Hall Dimension Requested:</label>
+                                <div class="radio-selector-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="hall-dim" value="10x8" onchange="onLayoutInputsChanged()">
+                                        <span>10m × 8m (Small)</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="hall-dim" value="15x10" checked onchange="onLayoutInputsChanged()">
+                                        <span>15m × 10m (Medium)</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="hall-dim" value="20x12" onchange="onLayoutInputsChanged()">
+                                        <span>20m × 12m (Large)</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="hall-dim" value="25x15" onchange="onLayoutInputsChanged()">
+                                        <span>25m × 15m (Grand)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="table-count">Number of Tables:</label>
+                                    <input type="number" id="table-count" value="4" min="1" max="15" oninput="onLayoutInputsChanged()">
+                                </div>
+                                <div class="form-group">
+                                    <label for="chair-count">Chairs per Table:</label>
+                                    <input type="number" id="chair-count" value="5" min="1" max="10" oninput="onLayoutInputsChanged()">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cust-remarks">Registration Status / Remarks:</label>
+                                    <select id="cust-remarks">
+                                        <option value="Approved">Approved</option>
+                                        <option value="Pending" selected>Pending</option>
+                                        <option value="Confirmed">Confirmed</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic fields container -->
+                            <div id="dynamic-form-fields" class="dynamic-fields-container" style="display: none;">
+                                <div class="dynamic-fields-heading">🛠️ Dynamically Altered Table Attributes:</div>
+                                <div id="dynamic-fields-content" class="form-row"></div>
+                            </div>
+
+                            <button type="submit" class="btn-submit" id="btn-submit-registration">
+                                ➕ Add Customer (Unique ID Constraint)
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: LIVE SIMULATOR -->
+                <div class="right-column">
+                    
+                    <div class="card simulator-card">
+                        <div class="card-title-row">
+                            <h2>Live Dining Layout Preview</h2>
+                            <span id="active-layout-badge" class="layout-status-pill">🍽️ Standard Banquet</span>
+                        </div>
+
+                        <!-- Warning banner -->
+                        <div class="warning-banner" id="warning-box">
+                            ⚠️ Table density exceeds safe limits! Tables cannot fit with required 1.5m clearance. Please increase hall size or decrease table count.
+                        </div>
+
+                        <!-- Canvas Viewport -->
+                        <div class="canvas-viewport">
+                            <div class="hall-container" id="hall-canvas">
+                                <div class="hall-title">Interactive Dining Layout</div>
+                                <div class="entrance-bar">↓ Main Entrance & Exit ↓</div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics Grid -->
+                        <div class="simulator-stats">
+                            <div class="sim-stat">
+                                <span class="stat-label">Hall Size:</span>
+                                <span class="stat-value" id="stat-hall-size">15m × 10m</span>
+                            </div>
+                            <div class="sim-stat">
+                                <span class="stat-label">Total Hall Area:</span>
+                                <span class="stat-value" id="stat-total-area">150 m²</span>
+                            </div>
+                            <div class="sim-stat">
+                                <span class="stat-label">Tables:</span>
+                                <span class="stat-value" id="stat-total-tables">4 Tables</span>
+                            </div>
+                            <div class="sim-stat">
+                                <span class="stat-label">Seating Capacity:</span>
+                                <span class="stat-value" id="stat-total-capacity">20 Guests</span>
+                            </div>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="layout-legend">
+                            <span class="legend-item"><span class="legend-dot table-dot"></span> Circular Dining Table</span>
+                            <span class="legend-item"><span class="legend-dot chair-dot"></span> Stool Chair</span>
+                            <span class="legend-item"><span class="legend-dot entrance-dot"></span> Main Entrance</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- FULL WIDTH TABLE SECTION: CUSTOMER DIRECTORY -->
+            <div class="full-width-section">
+                <div class="card directory-card">
+                    <div class="directory-header">
+                        <div>
+                            <h2>Customer Registrations Directory</h2>
+                            <p class="directory-sub">Manage, update contact numbers, alter attributes, or delete existing registrations.</p>
+                        </div>
+                        <div class="directory-controls">
+                            <div class="search-box">
+                                <input 
+                                    type="text" 
+                                    id="search-input" 
+                                    placeholder="🔍 Search ID, Name, Phone..." 
+                                    oninput="filterRegistrations(this.value)"
+                                >
+                            </div>
+                            <select id="status-filter" onchange="filterRegistrations(document.getElementById('search-input').value)">
+                                <option value="ALL">All Statuses</option>
+                                <option value="UPDATED">✏️ Updated List (Whose I Update)</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Confirmed">Confirmed</option>
+                            </select>
+                            <button type="button" class="btn-refresh" onclick="loadAllData()">↻ Refresh</button>
+                            <button type="button" class="btn-alter-table" onclick="openAlterTableModal()">🛠️ Alter Table</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stats Bar -->
+                    <div class="stats-summary-bar">
+                        <div class="stat-chip">Total Registrations: <b id="chip-total">0</b></div>
+                        <div class="stat-chip">Approved: <b id="chip-approved" style="color: #15803d;">0</b></div>
+                        <div class="stat-chip">Pending: <b id="chip-pending" style="color: #b45309;">0</b></div>
+                        <div class="stat-chip">Altered Columns: <b id="chip-altered" style="color: #7c2d12;">0</b></div>
+                        <div class="stat-chip clickable" id="chip-updated" onclick="setTableViewMode('UPDATED')">✏️ Updated by Me: <b id="chip-updated-count" style="color: #92400e;">0</b></div>
+                    </div>
+
+                    <!-- Table View Mode Pill Tabs -->
+                    <div class="table-view-toggle-bar">
+                        <button type="button" class="view-toggle-pill active" id="pill-view-all" onclick="setTableViewMode('ALL')">
+                            📋 All Customer Registrations (<span id="count-pill-all">0</span>)
+                        </button>
+                        <button type="button" class="view-toggle-pill updated-pill" id="pill-view-updated" onclick="setTableViewMode('UPDATED')">
+                            ✏️ Update List (Whose I Update) (<span id="count-pill-updated">0</span>)
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="registrations-table" id="registrations-table">
+                            <thead>
+                                <tr id="table-header-row">
+                                    <th>Customer ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Age</th>
+                                    <th>Email</th>
+                                    <th>Dimension</th>
+                                    <th>Tables / Chairs</th>
+                                    <th>Event Date</th>
+                                    <th>Status</th>
+                                    <th style="text-align: center; min-width: 170px;">Actions (Update / Alter / Delete)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="registrations-tbody">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEDICATED FULL-WIDTH TABLE: CUSTOMER UPDATE LIST (WHOSE I UPDATE) -->
+            <div class="full-width-section" id="updated-list-section" style="margin-top: 24px;">
+                <div class="card directory-card updated-list-card">
+                    <div class="directory-header">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="constraint-pill" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a;">✏️ UPDATE Records</span>
+                                <h2>Customer Update List (Whose I Update)</h2>
+                            </div>
+                            <p class="directory-sub">Dedicated directory of customer registrations modified and saved in Experiment 3, displaying live update timestamps.</p>
+                        </div>
+                        <div class="directory-controls">
+                            <div class="search-box">
+                                <input 
+                                    type="text" 
+                                    id="search-updated-input" 
+                                    placeholder="🔍 Search updated customers..." 
+                                    oninput="filterUpdatedTable(this.value)"
+                                >
+                            </div>
+                            <button type="button" class="btn-refresh" onclick="loadAllData()">↻ Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="registrations-table" id="updated-registrations-table">
+                            <thead>
+                                <tr id="updated-table-header-row">
+                                    <th>Customer ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Age</th>
+                                    <th>Email</th>
+                                    <th>Dimension</th>
+                                    <th>Setup</th>
+                                    <th>Event Date</th>
+                                    <th>Status</th>
+                                    <th>Last Updated</th>
+                                    <th style="text-align: center; min-width: 170px;">Actions (Update / Alter / Delete)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="updated-registrations-tbody">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: UPDATE & MODIFY HUB -->
+        <!-- ========================================== -->
+        <div id="tab-view-modify" class="tab-view">
+            <div class="modify-view-container">
+                
+                <div class="card modify-card">
+                    <div class="card-title-row">
+                        <h2>Update Existing Customer Registration</h2>
+                        <span class="constraint-pill">✏️ UPDATE Operation</span>
+                    </div>
+                    <p class="card-desc">Look up any customer by Customer ID to modify their phone number, name, seating requirements, or contact info.</p>
+
+                    <!-- Quick Lookup Bar -->
+                    <div class="lookup-panel">
+                        <label for="modify-select-id">Select or Enter Customer ID:</label>
+                        <div class="lookup-controls">
+                            <select id="modify-select-id" onchange="loadCustomerIntoModifyForm(this.value)">
+                                <option value="">-- Choose a Registered Customer --</option>
+                            </select>
+                            <span class="or-divider">OR</span>
+                            <div class="direct-input-group">
+                                <input type="text" id="modify-direct-id" placeholder="Type Customer ID (e.g. CUST-1001)">
+                                <button type="button" class="btn-lookup" onclick="loadCustomerDirect(document.getElementById('modify-direct-id').value)">Fetch Record</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- The Modify Form -->
+                    <form id="modify-form" onsubmit="handleModifySubmit(event)">
+                        <div class="modify-form-grid">
+                            
+                            <div class="form-group id-alter-group">
+                                <div class="label-row">
+                                    <label for="mod-cust-id">Current Customer ID (Unique):</label>
+                                    <span class="id-locked-pill" id="mod-id-badge">No Record Selected</span>
+                                </div>
+                                <input type="text" id="mod-cust-id" readonly>
+                                <div class="alter-id-box">
+                                    <label for="mod-new-id">🔄 Alter Customer ID to New Unique ID (Optional):</label>
+                                    <input type="text" id="mod-new-id" placeholder="Leave blank to keep same ID" oninput="checkNewIdUniqueness(this.value)">
+                                    <small id="new-id-feedback" class="field-hint">Checks uniqueness against all other records before renaming.</small>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mod-cust-name">Customer Name: <span class="req-star">*</span></label>
+                                <input type="text" id="mod-cust-name" required placeholder="Customer Full Name">
+                            </div>
+
+                            <!-- MODIFY PHONE NUMBER -->
+                            <div class="form-group highlight-field">
+                                <label for="mod-cust-phone">📱 Phone Number (10 Digits): <span class="req-star">*</span></label>
+                                <input 
+                                    type="tel" 
+                                    id="mod-cust-phone" 
+                                    maxlength="10" 
+                                    minlength="10" 
+                                    pattern="[0-9]{10}" 
+                                    required 
+                                    placeholder="Enter updated 10-digit number"
+                                >
+                                <small class="field-hint" style="color: #a76a3d; font-weight: 600;">✨ You can update customer phone numbers at any time.</small>
+                            </div>
+
+                            <!-- MODIFY AGE (EXPERIMENT 3 EXCLUSIVE KEY WITH AGE BUTTON) -->
+                            <div class="form-group highlight-field age-update-field" id="mod-age-group">
+                                <div class="label-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <label for="mod-cust-age" style="font-weight: 700; color: var(--text-primary); margin: 0;">
+                                        🎂 Customer Age (Exp-3 Key):
+                                    </label>
+                                    <span class="exp3-only-pill">Exp-3 Exclusive</span>
+                                </div>
+                                <div class="age-input-control-row" style="display: flex; align-items: center; gap: 8px;">
+                                    <input 
+                                        type="number" 
+                                        id="mod-cust-age" 
+                                        name="age" 
+                                        min="1" 
+                                        max="120" 
+                                        placeholder="Enter age (e.g. 25)"
+                                        oninput="updateSqlUpdatePreview()"
+                                        style="flex: 1;"
+                                    >
+                                    <button type="button" class="btn-age-step" onclick="adjustModifyAge(-1)" title="Decrease age">-1</button>
+                                    <button type="button" class="btn-age-step" onclick="adjustModifyAge(1)" title="Increase age">+1</button>
+                                    <button type="button" class="btn-age-quick-update" id="btn-quick-update-age" onclick="quickUpdateAgeOnly()" title="Update Age Button">
+                                        🎂 Update Age
+                                    </button>
+                                </div>
+                                <div class="age-quick-buttons" style="display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
+                                    <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">Age Presets:</span>
+                                    <button type="button" class="btn-age-preset" onclick="setModifyAge(18)">18</button>
+                                    <button type="button" class="btn-age-preset" onclick="setModifyAge(21)">21</button>
+                                    <button type="button" class="btn-age-preset" onclick="setModifyAge(25)">25</button>
+                                    <button type="button" class="btn-age-preset" onclick="setModifyAge(30)">30</button>
+                                    <button type="button" class="btn-age-preset" onclick="setModifyAge(40)">40</button>
+                                    <button type="button" class="btn-age-preset" onclick="setModifyAge(50)">50</button>
+                                    <button type="button" class="btn-age-preset" onclick="setModifyAge(60)">60</button>
+                                </div>
+                                <small class="field-hint" style="color: #0369a1; font-weight: 600; margin-top: 6px; display: block;">
+                                    ✨ Stored as 'age' key in Exp-3 (registrations.json). Not present in Exp-2 (bookings.json).
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mod-cust-email">Email Address:</label>
+                                <input type="email" id="mod-cust-email" placeholder="customer@example.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mod-hall-dim">Hall Dimension:</label>
+                                <select id="mod-hall-dim">
+                                    <option value="10x8">10m × 8m (Small)</option>
+                                    <option value="15x10">15m × 10m (Medium)</option>
+                                    <option value="20x12">20m × 12m (Large)</option>
+                                    <option value="25x15">25m × 15m (Extra Large)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mod-event-date">Event Date:</label>
+                                <input type="date" id="mod-event-date" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mod-tables-count">Number of Tables:</label>
+                                <input type="number" id="mod-tables-count" min="1" max="15" value="4">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mod-chairs-count">Chairs per Table:</label>
+                                <input type="number" id="mod-chairs-count" min="1" max="10" value="5">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mod-remarks">Status / Remarks:</label>
+                                <select id="mod-remarks">
+                                    <option value="Approved">Approved</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Confirmed">Confirmed</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <!-- Dynamic fields in Modify Form -->
+                        <div id="modify-dynamic-fields" class="dynamic-modify-section" style="display: none;">
+                            <h4>🛠️ Altered Custom Attributes:</h4>
+                            <div id="modify-dynamic-content" class="modify-form-grid"></div>
+                        </div>
+
+                        <!-- Live Generated SQL Query Preview -->
+                        <div class="sql-preview-box">
+                            <div class="sql-preview-label">Generated SQL UPDATE Query:</div>
+                            <code id="sql-update-preview">UPDATE registrations SET ... WHERE customer_id = '...';</code>
+                        </div>
+
+                        <div class="form-action-buttons">
+                            <button type="button" class="btn-cancel" onclick="resetModifyForm()">Reset Form</button>
+                            <button type="submit" class="btn-submit" id="btn-save-modify" disabled>
+                                💾 Save Updated Details
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+
+                <!-- Live Update Registry Table in Tab 2 -->
+                <div class="card directory-card" style="margin-top: 24px;">
+                    <div class="card-title-row">
+                        <h2>📋 Customers You Have Updated (Live Update Registry)</h2>
+                        <span class="constraint-pill" style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;">Update History</span>
+                    </div>
+                    <p class="card-desc">All customer records modified through this panel, with real-time timestamps and one-click edit/alter actions.</p>
+                    
+                    <div class="table-container">
+                        <table class="registrations-table" id="tab2-updated-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Age</th>
+                                    <th>Email</th>
+                                    <th>Dimension</th>
+                                    <th>Setup</th>
+                                    <th>Event Date</th>
+                                    <th>Status</th>
+                                    <th>Last Updated</th>
+                                    <th style="text-align: center; min-width: 170px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tab2-updated-tbody">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: ALTER TABLE & SQL CONSOLE -->
+        <!-- ========================================== -->
+        <div id="tab-view-alter" class="tab-view">
+            <div class="alter-view-container">
+                
+                <!-- Card 1: Visual ALTER TABLE Builder -->
+                <div class="card">
+                    <div class="card-title-row">
+                        <h2>Visual ALTER TABLE Schema Manager</h2>
+                        <span class="constraint-pill">🛠️ DDL: ALTER TABLE</span>
+                    </div>
+                    <p class="card-desc">
+                        Modify the structure of the customer registrations database in real-time. Add new columns/attributes (e.g. VIP Tier, Dietary Preference, Notes) with default values, or drop existing user-altered columns.
+                    </p>
+
+                    <div class="alter-builder-grid">
+                        
+                        <!-- Add Column Section -->
+                        <div class="alter-box">
+                            <h3>➕ Add New Column to Registrations Table</h3>
+                            <p class="alter-box-sub">Executes: <code>ALTER TABLE registrations ADD COLUMN ... DEFAULT ...</code></p>
+                            
+                            <form id="alter-add-form" onsubmit="handleAlterAddColumn(event)">
+                                <div class="form-group">
+                                    <label for="alter-col-name">Column Identifier (alphanumeric/underscore): <span class="req-star">*</span></label>
+                                    <input type="text" id="alter-col-name" placeholder="e.g. dietary_preference" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="alter-col-label">Human-Readable Label: <span class="req-star">*</span></label>
+                                    <input type="text" id="alter-col-label" placeholder="e.g. Dietary Preference" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="alter-col-type">Data Type:</label>
+                                        <select id="alter-col-type">
+                                            <option value="VARCHAR(50)">VARCHAR(50)</option>
+                                            <option value="VARCHAR(100)" selected>VARCHAR(100)</option>
+                                            <option value="INT">INT</option>
+                                            <option value="BOOLEAN">BOOLEAN</option>
+                                            <option value="TEXT">TEXT</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="alter-col-default">Default Value for Existing Records:</label>
+                                        <input type="text" id="alter-col-default" placeholder="e.g. Standard" value="Standard">
+                                    </div>
+                                </div>
+
+                                <!-- Preset quick columns -->
+                                <div class="preset-col-tags">
+                                    <span>Quick Suggestions:</span>
+                                    <button type="button" class="preset-tag" onclick="fillPresetColumn('dietary_preference', 'Dietary Preference', 'VARCHAR(50)', 'Standard')">🥗 Dietary Pref</button>
+                                    <button type="button" class="preset-tag" onclick="fillPresetColumn('vip_tier', 'VIP Category', 'VARCHAR(20)', 'Silver')">⭐ VIP Tier</button>
+                                    <button type="button" class="preset-tag" onclick="fillPresetColumn('special_requests', 'Special Requests', 'TEXT', 'None')">📝 Special Requests</button>
+                                    <button type="button" class="preset-tag" onclick="fillPresetColumn('payment_status', 'Payment Status', 'VARCHAR(20)', 'Pending')">💳 Payment Status</button>
+                                </div>
+
+                                <button type="submit" class="btn-submit" style="margin-top: 14px;">
+                                    🛠️ Execute ALTER TABLE ADD COLUMN
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Active Altered Columns List -->
+                        <div class="alter-box">
+                            <h3>📋 Currently Active User-Altered Columns</h3>
+                            <p class="alter-box-sub">Columns added via ALTER TABLE that are actively stored across all customer records.</p>
+                            
+                            <div id="altered-columns-list" class="altered-columns-list">
+                                <div class="no-altered-cols">No custom columns added yet. Use the form on the left to add one!</div>
+                            </div>
+
+                            <div class="alter-note">
+                                💡 <b>Note:</b> Core system columns (<code>customerId</code>, <code>customerName</code>, <code>phoneNumber</code>, etc.) are protected to maintain primary key integrity and cannot be dropped.
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Card 2: Interactive SQL Query Runner -->
+                <div class="card sql-console-card">
+                    <div class="card-title-row">
+                        <h2>Interactive SQL Operations Console (UPDATE, DELETE & ALTER)</h2>
+                        <span class="constraint-pill">💻 Terminal Execution</span>
+                    </div>
+                    <p class="card-desc">Execute real SQL commands against the Express database engine. Click any sample query below or type your own.</p>
+
+                    <!-- Preset SQL Buttons -->
+                    <div class="sql-preset-buttons">
+                        <button type="button" class="sql-preset-btn" onclick="setSqlQuery(`UPDATE registrations SET phoneNumber = '9988776655', customerName = 'Aarav S. Updated' WHERE customerId = 'CUST-1001';`)">
+                            📝 Sample UPDATE
+                        </button>
+                        <button type="button" class="sql-preset-btn" onclick="setSqlQuery(`UPDATE registrations SET age = 28, phoneNumber = '9876543210' WHERE customerId = 'CUST-1001';`)">
+                            🎂 Update Age (Exp-3)
+                        </button>
+                        <button type="button" class="sql-preset-btn" onclick="setSqlQuery(`DELETE FROM registrations WHERE customerId = 'CUST-1003';`)">
+                            🗑️ Sample DELETE
+                        </button>
+                        <button type="button" class="sql-preset-btn" onclick="setSqlQuery(`ALTER TABLE registrations ADD COLUMN discount_code VARCHAR(20) DEFAULT 'SAVE10';`)">
+                            ➕ Sample ALTER ADD
+                        </button>
+                        <button type="button" class="sql-preset-btn" onclick="setSqlQuery(`ALTER TABLE registrations DROP COLUMN discount_code;`)">
+                            ➖ Sample ALTER DROP
+                        </button>
+                        <button type="button" class="sql-preset-btn" onclick="setSqlQuery(`SELECT * FROM registrations;`)">
+                            🔍 Sample SELECT
+                        </button>
+                    </div>
+
+                    <form id="sql-runner-form" onsubmit="handleSqlExecute(event)">
+                        <div class="sql-input-wrapper">
+                            <textarea id="sql-query-input" rows="3" placeholder="Enter SQL query, e.g. UPDATE registrations SET phoneNumber = '9876543210' WHERE customerId = 'CUST-1001';"></textarea>
+                        </div>
+                        <div class="sql-console-actions">
+                            <button type="button" class="btn-clear-terminal" onclick="clearTerminal()">Clear Console</button>
+                            <button type="submit" class="btn-run-sql">▶ Execute SQL Query</button>
+                        </div>
+                    </form>
+
+                    <!-- Terminal Output Window -->
+                    <div class="terminal-window">
+                        <div class="terminal-bar">
+                            <span class="terminal-dot red"></span>
+                            <span class="terminal-dot yellow"></span>
+                            <span class="terminal-dot green"></span>
+                            <span class="terminal-title">Express Query Execution Output</span>
+                        </div>
+                        <pre id="terminal-output" class="terminal-content">Ready to execute SQL commands (UPDATE, DELETE, ALTER TABLE, SELECT)...</pre>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer-note">
+            Express.js Dining Management System • Unique Primary Key & Dynamic Schema Alterations
+        </footer>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: EDIT / UPDATE REGISTRATION -->
+    <!-- ========================================== -->
+    <div id="edit-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>✏️ Update Registration (<span id="modal-edit-id"></span>)</h3>
+                <button type="button" class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="modal-edit-form" onsubmit="handleModalEditSubmit(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="modal-cust-id">
+                    
+                    <div class="form-group highlight-field" style="margin-bottom: 12px;">
+                        <label for="modal-cust-phone">📱 Phone Number (Update Number): <span class="req-star">*</span></label>
+                        <input type="tel" id="modal-cust-phone" maxlength="10" minlength="10" pattern="[0-9]{10}" required>
+                    </div>
+
+                    <!-- Age Field in Edit Modal (Exp-3 Only) -->
+                    <div class="form-group highlight-field age-update-field" style="margin-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <label for="modal-cust-age" style="font-weight: 700; margin: 0;">🎂 Customer Age (Exp-3 Key):</label>
+                            <span class="exp3-only-pill">Exp-3 Exclusive</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; align-items: center;">
+                            <input type="number" id="modal-cust-age" min="1" max="120" placeholder="e.g. 25" style="flex: 1;">
+                            <button type="button" class="btn-age-step" onclick="adjustModalAge(-1)">-1</button>
+                            <button type="button" class="btn-age-step" onclick="adjustModalAge(1)">+1</button>
+                        </div>
+                        <div class="age-quick-buttons" style="display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; align-items: center;">
+                            <span style="font-size: 10px; color: #64748b;">Quick buttons:</span>
+                            <button type="button" class="btn-age-preset-mini" onclick="setModalAge(18)">18</button>
+                            <button type="button" class="btn-age-preset-mini" onclick="setModalAge(21)">21</button>
+                            <button type="button" class="btn-age-preset-mini" onclick="setModalAge(25)">25</button>
+                            <button type="button" class="btn-age-preset-mini" onclick="setModalAge(30)">30</button>
+                            <button type="button" class="btn-age-preset-mini" onclick="setModalAge(45)">45</button>
+                            <button type="button" class="btn-age-preset-mini" onclick="setModalAge(60)">60</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="modal-cust-name">Customer Name: <span class="req-star">*</span></label>
+                        <input type="text" id="modal-cust-name" required>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: 12px;">
+                        <div class="form-group">
+                            <label for="modal-cust-email">Email:</label>
+                            <input type="email" id="modal-cust-email">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-event-date">Event Date: <span class="req-star">*</span></label>
+                            <input type="date" id="modal-event-date" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: 12px;">
+                        <div class="form-group">
+                            <label for="modal-hall-dim">Dimension:</label>
+                            <select id="modal-hall-dim">
+                                <option value="10x8">10m × 8m</option>
+                                <option value="15x10">15m × 10m</option>
+                                <option value="20x12">20m × 12m</option>
+                                <option value="25x15">25m × 15m</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-remarks">Status:</label>
+                            <select id="modal-remarks">
+                                <option value="Approved">Approved</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Confirmed">Confirmed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: 12px;">
+                        <div class="form-group">
+                            <label for="modal-tables-count">Tables:</label>
+                            <input type="number" id="modal-tables-count" min="1" max="15">
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-chairs-count">Chairs / Table:</label>
+                            <input type="number" id="modal-chairs-count" min="1" max="10">
+                        </div>
+                    </div>
+
+                    <div id="modal-dynamic-fields-container"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-modal-submit">💾 Save Updated Details</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: DELETE CONFIRMATION -->
+    <!-- ========================================== -->
+    <div id="delete-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card delete-modal-card">
+            <div class="modal-header">
+                <h3>🗑️ Confirm Deletion</h3>
+                <button type="button" class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 14px; color: #4a3b32; line-height: 1.5;">
+                    Are you sure you want to permanently delete the registration for:
+                </p>
+                <div class="delete-target-badge">
+                    <span id="delete-modal-id" class="id-badge"></span>
+                    <strong id="delete-modal-name"></strong>
+                </div>
+                <p style="font-size: 12px; color: #991b1b; margin-top: 10px;">
+                    ⚠️ This action executes <code>DELETE FROM registrations WHERE customerId = ...</code> and cannot be undone.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn-modal-danger" id="btn-confirm-delete" onclick="confirmDeleteCustomer()">
+                    🗑️ Permanently Delete Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: ALTER REGISTRATION & ATTRIBUTES -->
+    <!-- ========================================== -->
+    <div id="alter-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card alter-modal-card">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="constraint-pill" style="background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe;">🛠️ ALTER Operation</span>
+                    <h3 style="margin: 0;">Alter Record: <span id="modal-alter-id" class="id-badge"></span></h3>
+                </div>
+                <button type="button" class="modal-close" onclick="closeAlterModal()">&times;</button>
+            </div>
+            <form id="modal-alter-form" onsubmit="handleModalAlterSubmit(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="modal-alter-current-id">
+
+                    <!-- Section A: Primary Key Alteration -->
+                    <div class="alter-section-box">
+                        <div class="alter-section-title">
+                            <span>🔑 Primary Key Alteration (Customer ID)</span>
+                            <span class="field-hint" style="margin: 0;">Enforces Unique Key</span>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 4px;">
+                            <label for="modal-alter-new-id">🔄 Rename Customer ID to New Unique ID (Optional):</label>
+                            <input 
+                                type="text" 
+                                id="modal-alter-new-id" 
+                                placeholder="Enter new unique ID (or leave blank to keep same)" 
+                                oninput="checkModalNewIdUniqueness(this.value)"
+                                autocomplete="off"
+                            >
+                            <small id="modal-alter-new-id-feedback" class="field-hint">Checks uniqueness against all database records before renaming.</small>
+                        </div>
+                    </div>
+
+                    <!-- Section B: Customer Record Attributes -->
+                    <div class="alter-section-box">
+                        <div class="alter-section-title">
+                            <span>📋 Alter Record Attributes</span>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 10px;">
+                            <div class="form-group">
+                                <label for="modal-alter-name">Customer Name: <span class="req-star">*</span></label>
+                                <input type="text" id="modal-alter-name" oninput="updateModalAlterSqlPreview()" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="modal-alter-phone">Phone Number (10 Digits): <span class="req-star">*</span></label>
+                                <input type="tel" id="modal-alter-phone" maxlength="10" minlength="10" pattern="[0-9]{10}" oninput="updateModalAlterSqlPreview()" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row" style="margin-bottom: 10px;">
+                            <div class="form-group">
+                                <label for="modal-alter-status">Status / Remarks:</label>
+                                <select id="modal-alter-status" onchange="updateModalAlterSqlPreview()">
+                                    <option value="Approved">Approved</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Confirmed">Confirmed</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="modal-alter-dim">Hall Dimension:</label>
+                                <select id="modal-alter-dim" onchange="updateModalAlterSqlPreview()">
+                                    <option value="10x8">10m × 8m (Small)</option>
+                                    <option value="15x10">15m × 10m (Medium)</option>
+                                    <option value="20x12">20m × 12m (Large)</option>
+                                    <option value="25x15">25m × 15m (Extra Large)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Age Alteration -->
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label for="modal-alter-age" style="margin: 0; font-weight: 600;">🎂 Customer Age (Exp-3 Attribute):</label>
+                            </div>
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <input type="number" id="modal-alter-age" min="1" max="120" placeholder="e.g. 24" oninput="updateModalAlterSqlPreview()" style="flex: 1;">
+                                <button type="button" class="btn-age-step" onclick="adjustAlterModalAge(-1)">-1</button>
+                                <button type="button" class="btn-age-step" onclick="adjustAlterModalAge(1)">+1</button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic custom columns container -->
+                        <div id="modal-alter-dynamic-fields-container"></div>
+                    </div>
+
+                    <!-- Section C: Quick ALTER TABLE ADD COLUMN -->
+                    <div class="alter-section-box">
+                        <div class="alter-section-title">
+                            <span>➕ Quick ALTER TABLE (Add Column to Schema)</span>
+                            <span class="constraint-pill" style="font-size: 10px; background: #faf5ff; color: #7e22ce;">ALTER TABLE ADD</span>
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-muted); margin: 0 0 8px 0;">Dynamically add a new column across all registrations in the database.</p>
+                        
+                        <div class="quick-alter-row">
+                            <input type="text" id="quick-alter-col-name" placeholder="Column (e.g. vip_tier)" style="flex: 1;">
+                            <input type="text" id="quick-alter-col-label" placeholder="Label (e.g. VIP Tier)" style="flex: 1;">
+                            <input type="text" id="quick-alter-col-default" placeholder="Default (e.g. Silver)" style="flex: 1;">
+                            <button type="button" class="btn-quick-add-col" onclick="executeQuickAddColumnFromModal()">+ Add Column</button>
+                        </div>
+                        
+                        <div class="preset-col-tags" style="margin-top: 8px;">
+                            <span style="font-size: 11px;">Quick presets:</span>
+                            <button type="button" class="preset-tag" onclick="fillQuickAlter('dietary_pref', 'Dietary Preference', 'Standard')">🥗 Dietary</button>
+                            <button type="button" class="preset-tag" onclick="fillQuickAlter('vip_tier', 'VIP Category', 'Silver')">⭐ VIP Tier</button>
+                            <button type="button" class="preset-tag" onclick="fillQuickAlter('payment_mode', 'Payment Mode', 'Online')">💳 Payment</button>
+                            <button type="button" class="preset-tag" onclick="fillQuickAlter('special_notes', 'Special Notes', 'None')">📝 Notes</button>
+                        </div>
+                    </div>
+
+                    <!-- Live SQL Preview -->
+                    <div class="sql-preview-box" style="margin-top: 10px;">
+                        <div class="sql-preview-label">Live SQL Query Preview:</div>
+                        <code id="modal-alter-sql-preview">UPDATE registrations SET ... WHERE customerId = '...';</code>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" onclick="closeAlterModal()">Cancel</button>
+                    <button type="button" class="btn-modal-secondary" onclick="closeAlterModal(); switchTab('alter');">🛠️ Open SQL Console</button>
+                    <button type="submit" class="btn-modal-submit" style="background: #7e22ce; border-color: #6b21a8;">
+                        💾 Apply Alterations
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: QUICK ALTER TABLE SCHEMA MANAGER -->
+    <!-- ========================================== -->
+    <div id="alter-table-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card alter-modal-card">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="constraint-pill" style="background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe;">🛠️ Schema DDL</span>
+                    <h3 style="margin: 0;">Alter Table Schema Manager</h3>
+                </div>
+                <button type="button" class="modal-close" onclick="closeAlterTableModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+                    Dynamically alter table structure. Added columns automatically backfill all customer registrations.
+                </p>
+
+                <!-- Add Column Form -->
+                <div class="alter-section-box">
+                    <div class="alter-section-title">
+                        <span>➕ Add Column (ALTER TABLE registrations ADD COLUMN)</span>
+                    </div>
+                    <form id="modal-schema-add-form" onsubmit="handleSchemaModalAddColumn(event)">
+                        <div class="form-row" style="margin-bottom: 8px;">
+                            <div class="form-group">
+                                <label>Column Identifier: <span class="req-star">*</span></label>
+                                <input type="text" id="modal-schema-col-name" placeholder="e.g. dietary_preference" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Human Label: <span class="req-star">*</span></label>
+                                <input type="text" id="modal-schema-col-label" placeholder="e.g. Dietary Preference" required>
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 8px;">
+                            <div class="form-group">
+                                <label>Data Type:</label>
+                                <select id="modal-schema-col-type">
+                                    <option value="VARCHAR(50)">VARCHAR(50)</option>
+                                    <option value="VARCHAR(100)" selected>VARCHAR(100)</option>
+                                    <option value="INT">INT</option>
+                                    <option value="BOOLEAN">BOOLEAN</option>
+                                    <option value="TEXT">TEXT</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Default Value:</label>
+                                <input type="text" id="modal-schema-col-default" placeholder="e.g. Standard" value="Standard">
+                            </div>
+                        </div>
+                        <div class="preset-col-tags" style="margin-bottom: 10px;">
+                            <span style="font-size: 11px;">Presets:</span>
+                            <button type="button" class="preset-tag" onclick="fillSchemaModalCol('dietary_preference', 'Dietary Preference', 'VARCHAR(50)', 'Standard')">🥗 Dietary</button>
+                            <button type="button" class="preset-tag" onclick="fillSchemaModalCol('vip_tier', 'VIP Category', 'VARCHAR(20)', 'Silver')">⭐ VIP</button>
+                            <button type="button" class="preset-tag" onclick="fillSchemaModalCol('payment_status', 'Payment Status', 'VARCHAR(20)', 'Pending')">💳 Payment</button>
+                            <button type="button" class="preset-tag" onclick="fillSchemaModalCol('special_requests', 'Special Requests', 'TEXT', 'None')">📝 Notes</button>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background: #7e22ce; border-color: #6b21a8; padding: 8px 14px; margin-top: 6px;">
+                            🛠️ Execute ALTER TABLE ADD COLUMN
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Active Columns List -->
+                <div class="alter-section-box" style="margin-top: 12px;">
+                    <div class="alter-section-title">
+                        <span>📋 Active User-Altered Columns</span>
+                    </div>
+                    <div id="modal-schema-altered-list" class="altered-columns-list" style="margin-top: 8px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeAlterTableModal()">Close</button>
+                <button type="button" class="btn-modal-secondary" onclick="closeAlterTableModal(); switchTab('alter');">
+                    💻 Full SQL Console
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Experiment 4 React Update Counter Popup Container -->
+    <div id="reactUpdateCounterPanel" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.45); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+        <div id="reactUpdateCounterRoot"></div>
+    </div>
+
+    <!-- JavaScript Client Logic -->
+    <script src="app.js"></script>
+    <!-- Experiment 4 Standalone Counter Support -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="exp4/react-update-counter.js"></script>
+</body>
+</html>

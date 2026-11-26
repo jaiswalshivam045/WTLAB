@@ -1,0 +1,15 @@
+{
+  "name": "exp-3",
+  "version": "1.0.0",
+  "description": "Dining Customer Management System with Unique Customer ID, CRUD & Schema Alterations - Experiment 3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "watch": "node watch-and-sync.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}

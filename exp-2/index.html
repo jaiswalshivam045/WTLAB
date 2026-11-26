@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dining Booking & Layout System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="app-header">
+            <h1>Dining Hall Booking System</h1>
+            <p>Experiment 2 - Layout Validation & Booking Database</p>
+        </header>
+
+        <!-- MAIN LAYOUT: TWO COLUMNS -->
+        <div class="app-body">
+            
+            <!-- LEFT COLUMN: FORM & BOOKING TABLE -->
+            <div class="left-column">
+                
+                <!-- booking form card -->
+                <div class="card">
+                    <h2>Request Booking</h2>
+                    <form id="booking-form" onsubmit="submitBooking(event)">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Request ID (Auto-Generated):</label>
+                                <input type="text" id="auto-req-id" value="Auto-generated" disabled>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cust-name">Customer Name:</label>
+                                <input type="text" id="cust-name" placeholder="Enter customer name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cust-phone">Phone Number (10 Digits):</label>
+                                <input type="tel" id="cust-phone" placeholder="Enter 10-digit mobile number" maxlength="10" minlength="10" pattern="[0-9]{10}" title="Phone number must be exactly 10 digits" required>
+                                <small class="date-hint">Must be exactly 10 digits (numbers only).</small>
+                            </div>
+                        </div>
+
+                        <!-- Quick Sample Layout Selector -->
+                        <div class="form-group" style="margin-bottom: 14px;">
+                            <label style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Quick Layout Samples:</span>
+                                <span style="font-size: 11px; font-weight: normal; color: #a76a3d;">Click to auto-fill</span>
+                            </label>
+                            <div class="sample-preset-buttons">
+                                <button type="button" class="sample-btn active" id="form-sample-banquet" onclick="applySampleLayout('banquet')">🍽️ Banquet (4T / 5C)</button>
+                                <button type="button" class="sample-btn" id="form-sample-bistro" onclick="applySampleLayout('bistro')">☕ Bistro (2T / 4C)</button>
+                                <button type="button" class="sample-btn" id="form-sample-party" onclick="applySampleLayout('party')">🎉 Party (6T / 6C)</button>
+                                <button type="button" class="sample-btn" id="form-sample-gala" onclick="applySampleLayout('gala')">👑 Gala (8T / 8C)</button>
+                            </div>
+                        </div>
+
+                        <!-- Dimension selection radio group -->
+                        <div class="form-group">
+                            <label>Hall Dimension Requested:</label>
+                            <div class="radio-selector-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="hall-dim" value="10x8" onchange="onInputsChanged()">
+                                    <span>10m × 8m (Small)</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="hall-dim" value="15x10" checked onchange="onInputsChanged()">
+                                    <span>15m × 10m (Medium)</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="hall-dim" value="20x12" onchange="onInputsChanged()">
+                                    <span>20m × 12m (Large)</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="hall-dim" value="25x15" onchange="onInputsChanged()">
+                                    <span>25m × 15m (Extra Large)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="table-count">Number of Tables:</label>
+                                <input type="number" id="table-count" value="4" min="1" max="15" oninput="onInputsChanged()">
+                            </div>
+                            <div class="form-group">
+                                <label for="chair-count">Chairs per Table:</label>
+                                <input type="number" id="chair-count" value="5" min="1" max="10" oninput="onInputsChanged()">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="event-date">Event Date:</label>
+                                <input type="date" id="event-date" required>
+                                <small class="date-hint">📅 Real-time booking: Past dates disabled. Select today or future.</small>
+                            </div>
+                            <div class="form-group">
+                                <label id="approval-field-label">Remarks (Admin Approval):</label>
+                                <!-- Regular User State: Pending (Cannot approve own booking) -->
+                                <div id="user-approval-indicator" class="approval-locked-status">
+                                    <span class="status-badge pending">⏳ Pending Admin Approval</span>
+                                    <span class="locked-note">Customers cannot self-approve. Admin approval required.</span>
+                                </div>
+                                <!-- Admin Mode Active State: Only visible when Admin is logged in -->
+                                <div id="admin-approval-control" class="approval-checkbox-wrapper" style="display: none;">
+                                    <label class="checkbox-switch">
+                                        <input type="checkbox" id="admin-remarks" value="Yes">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="checkbox-label">👑 Admin Mode: Pre-approve (Yes/No)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit" id="btn-submit-booking">Submit Booking Request</button>
+                    </form>
+                </div>
+
+                <!-- Bookings listing card -->
+                <div class="card">
+                    <div class="bookings-card-header">
+                        <div>
+                            <h2 style="margin: 0; border: none; padding: 0;">Submitted Bookings (from JSON DB)</h2>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                                <span id="admin-session-badge" class="session-badge guest">👤 Guest View (Read-Only)</span>
+                                <span style="font-size: 11px; color: #8c7662;">Only Admin can approve/reject</span>
+                            </div>
+                        </div>
+                        <div class="header-action-group">
+                            <button type="button" id="btn-admin-auth" class="btn-admin-action" onclick="toggleAdminAuthModal()">🔐 Admin Login</button>
+                            <button type="button" id="btn-refresh-bookings" class="btn-refresh-action" onclick="loadBookings()">↻ Refresh</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="bookings-table">
+                            <thead>
+                                <tr>
+                                    <th>Req ID</th>
+                                    <th>Customer</th>
+                                    <th>Phone</th>
+                                    <th>Dimension</th>
+                                    <th>Tables</th>
+                                    <th>Chairs</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th id="th-admin-actions" style="display: none; text-align: center;">Admin Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-tbody">
+                                <!-- Populated dynamically by API -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: SIMULATOR CANVAS & STATUSES -->
+            <div class="right-column">
+                
+                <!-- Live canvas card -->
+                <div class="card simulator-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; border-bottom: 2px solid #faf6eb; padding-bottom: 8px; margin-bottom: 14px;">
+                        <h2 style="margin: 0; border: none; padding: 0;">Live Layout Preview</h2>
+                        <span id="active-layout-badge" style="background: #f6efe1; color: #7c4825; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px; border: 1px solid #dcd5c5;">🍽️ Standard Banquet</span>
+                    </div>
+
+                    <!-- Quick sample preset pills -->
+                    <div class="sample-preset-container" style="width: 100%; margin-bottom: 14px;">
+                        <span class="sample-preset-label">Layout Samples:</span>
+                        <div class="sample-preset-buttons">
+                            <button type="button" class="sample-btn active" id="sample-btn-banquet" onclick="applySampleLayout('banquet')">🍽️ Banquet (4T)</button>
+                            <button type="button" class="sample-btn" id="sample-btn-bistro" onclick="applySampleLayout('bistro')">☕ Bistro (2T)</button>
+                            <button type="button" class="sample-btn" id="sample-btn-party" onclick="applySampleLayout('party')">🎉 Party (6T)</button>
+                            <button type="button" class="sample-btn" id="sample-btn-gala" onclick="applySampleLayout('gala')">👑 Gala (8T)</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Space layout validation warning banner -->
+                    <div class="warning-banner" id="warning-box">
+                        ⚠️ Maximum layout capacity exceeded! Tables cannot fit without overlapping. Please select a larger hall dimension or reduce the number of tables.
+                    </div>
+
+                    <!-- Responsive Grid Canvas Viewport -->
+                    <div class="canvas-viewport">
+                        <div class="hall-container" id="hall-canvas">
+                            <div class="hall-title">Interactive Dining Layout</div>
+                            <!-- Entrance indicator -->
+                            <div class="entrance-bar">↓ Main Entrance / Exit ↓</div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics bar with all 4 metrics -->
+                    <div class="simulator-stats">
+                        <div class="sim-stat">
+                            <span class="stat-label">Hall Size:</span>
+                            <span class="stat-value" id="stat-hall-size">15m × 10m</span>
+                        </div>
+                        <div class="sim-stat">
+                            <span class="stat-label">Total Hall Area:</span>
+                            <span class="stat-value" id="stat-total-area">150 m²</span>
+                        </div>
+                        <div class="sim-stat">
+                            <span class="stat-label">Total Tables:</span>
+                            <span class="stat-value" id="stat-total-tables">4 Tables</span>
+                        </div>
+                        <div class="sim-stat">
+                            <span class="stat-label">Seating Capacity:</span>
+                            <span class="stat-value" id="stat-total-capacity">20 Seats</span>
+                        </div>
+                    </div>
+
+                    <!-- Layout Legend -->
+                    <div class="layout-legend">
+                        <span class="legend-item"><span class="legend-dot table-dot"></span> Circular Table (Dia 120cm)</span>
+                        <span class="legend-item"><span class="legend-dot chair-dot"></span> Stool Chair</span>
+                        <span class="legend-item"><span class="legend-dot entrance-dot"></span> Main Entrance</span>
+                        <span class="legend-item"><span class="legend-badge">1m = 45px</span> Scale</span>
+                    </div>
+
+                </div>
+
+                <!-- Dining Layout Samples & Blueprint Guide Card -->
+                <div class="card">
+                    <h2>Dining Layout Samples & Guide</h2>
+                    <p style="font-size: 13px; color: #786250; margin: -10px 0 16px 0;">Click any sample below to instantly load its layout and view on the canvas.</p>
+                    
+                    <div class="sample-gallery-grid">
+                        
+                        <!-- Sample 1 -->
+                        <div class="sample-card active" id="card-sample-banquet" onclick="applySampleLayout('banquet')">
+                            <div class="sample-card-header">
+                                <span class="sample-badge">Sample 1</span>
+                                <h4>🍽️ Standard Banquet</h4>
+                            </div>
+                            <div class="sample-card-body">
+                                <div class="sample-metric-row"><span>Hall Dimension:</span><b>15m × 10m</b></div>
+                                <div class="sample-metric-row"><span>Configuration:</span><b>4 Tables × 5 Chairs</b></div>
+                                <div class="sample-metric-row"><span>Total Capacity:</span><b>20 Guests</b></div>
+                                <p class="sample-desc">Balanced 2×2 symmetrical grid with generous 3.5m service aisles. Standard layout for wedding dinners & family celebrations.</p>
+                            </div>
+                            <button type="button" class="btn-load-sample">Load Banquet Sample →</button>
+                        </div>
+
+                        <!-- Sample 2 -->
+                        <div class="sample-card" id="card-sample-bistro" onclick="applySampleLayout('bistro')">
+                            <div class="sample-card-header">
+                                <span class="sample-badge">Sample 2</span>
+                                <h4>☕ Compact Bistro</h4>
+                            </div>
+                            <div class="sample-card-body">
+                                <div class="sample-metric-row"><span>Hall Dimension:</span><b>10m × 8m</b></div>
+                                <div class="sample-metric-row"><span>Configuration:</span><b>2 Tables × 4 Chairs</b></div>
+                                <div class="sample-metric-row"><span>Total Capacity:</span><b>8 Guests</b></div>
+                                <p class="sample-desc">Cozy spaced arrangement with 4m central corridor. Optimized for intimate private dining & board meetings.</p>
+                            </div>
+                            <button type="button" class="btn-load-sample">Load Bistro Sample →</button>
+                        </div>
+
+                        <!-- Sample 3 -->
+                        <div class="sample-card" id="card-sample-party" onclick="applySampleLayout('party')">
+                            <div class="sample-card-header">
+                                <span class="sample-badge">Sample 3</span>
+                                <h4>🎉 Celebration Party</h4>
+                            </div>
+                            <div class="sample-card-body">
+                                <div class="sample-metric-row"><span>Hall Dimension:</span><b>20m × 12m</b></div>
+                                <div class="sample-metric-row"><span>Configuration:</span><b>6 Tables × 6 Chairs</b></div>
+                                <div class="sample-metric-row"><span>Total Capacity:</span><b>36 Guests</b></div>
+                                <p class="sample-desc">3×2 arrangement with open walkway leading to main entrance. Perfect for birthday bashes & alumni gatherings.</p>
+                            </div>
+                            <button type="button" class="btn-load-sample">Load Party Sample →</button>
+                        </div>
+
+                        <!-- Sample 4 -->
+                        <div class="sample-card" id="card-sample-gala" onclick="applySampleLayout('gala')">
+                            <div class="sample-card-header">
+                                <span class="sample-badge">Sample 4</span>
+                                <h4>👑 Grand Gala</h4>
+                            </div>
+                            <div class="sample-card-body">
+                                <div class="sample-metric-row"><span>Hall Dimension:</span><b>25m × 15m</b></div>
+                                <div class="sample-metric-row"><span>Configuration:</span><b>8 Tables × 8 Chairs</b></div>
+                                <div class="sample-metric-row"><span>Total Capacity:</span><b>64 Guests</b></div>
+                                <p class="sample-desc">4×2 expansive banquet distribution with perimeter corridors for catering buffets & presentation stages.</p>
+                            </div>
+                            <button type="button" class="btn-load-sample">Load Gala Sample →</button>
+                        </div>
+
+                    </div>
+
+                    <!-- Layout standards & clearances specifications -->
+                    <div class="layout-specs-box">
+                        <h4>📐 Layout & Architectural Clearances</h4>
+                        <ul>
+                            <li><b>Table Dimension:</b> Standard circular banquet table (Dia: 120 cm / 1.2 m)</li>
+                            <li><b>Chair Footprint:</b> Round stool chairs (35cm) radially arranged with pull-out clearance</li>
+                            <li><b>Service Clearance:</b> Minimum 1.5m open aisle between table perimeters for staff passage</li>
+                            <li><b>Egress Safety:</b> Direct unobstructed 2m pathway to the bottom Main Entrance / Exit</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer class="app-footer-note">
+            Made using HTML, CSS, JavaScript & Node.js
+        </footer>
+
+    </div>
+
+    <!-- Admin Authentication Modal -->
+    <div id="admin-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>👑 Admin Security Access</h3>
+                <button type="button" class="modal-close" onclick="toggleAdminAuthModal()">&times;</button>
+            </div>
+            <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+                <p style="font-size: 13px; color: #6d5440; margin-bottom: 14px; line-height: 1.4;">
+                    Only authorized Administrators can approve or reject booking requests. Please enter the Admin Passcode to proceed.
+                </p>
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="admin-passcode">Admin Passcode:</label>
+                    <input type="password" id="admin-passcode" placeholder="Enter admin passcode (default: admin123)" required autocomplete="current-password">
+                </div>
+                <div id="admin-login-error" class="modal-error" style="display: none;"></div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px;">
+                    <button type="button" class="btn-modal-cancel" onclick="toggleAdminAuthModal()">Cancel</button>
+                    <button type="submit" class="btn-modal-submit">Verify & Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client application script -->
+    <script src="app.js"></script>
+</body>
+</html>

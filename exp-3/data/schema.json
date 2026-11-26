@@ -1,0 +1,106 @@
+{
+  "tableName": "registrations",
+  "primaryKey": "customerId",
+  "columns": [
+    {
+      "name": "customerId",
+      "label": "Customer ID",
+      "type": "VARCHAR(20)",
+      "required": true,
+      "unique": true,
+      "isSystem": true
+    },
+    {
+      "name": "customerName",
+      "label": "Customer Name",
+      "type": "VARCHAR(100)",
+      "required": true,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "phoneNumber",
+      "label": "Phone Number",
+      "type": "VARCHAR(10)",
+      "required": true,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "age",
+      "label": "Age",
+      "type": "INT",
+      "required": false,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "email",
+      "label": "Email Address",
+      "type": "VARCHAR(100)",
+      "required": false,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "hallDimension",
+      "label": "Hall Dimension",
+      "type": "VARCHAR(20)",
+      "required": true,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "tablesCount",
+      "label": "Tables",
+      "type": "INT",
+      "required": true,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "chairsCount",
+      "label": "Chairs",
+      "type": "INT",
+      "required": true,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "eventDate",
+      "label": "Event Date",
+      "type": "DATE",
+      "required": true,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "remarks",
+      "label": "Status / Remarks",
+      "type": "VARCHAR(50)",
+      "required": false,
+      "unique": false,
+      "isSystem": true
+    },
+    {
+      "name": "dietary_pref",
+      "label": "Dietary Preference",
+      "type": "VARCHAR(100)",
+      "defaultValue": "Standard",
+      "required": false,
+      "unique": false,
+      "isSystem": false
+    }
+  ],
+  "alteredColumns": [
+    {
+      "name": "dietary_pref",
+      "label": "Dietary Preference",
+      "type": "VARCHAR(100)",
+      "defaultValue": "Standard",
+      "required": false,
+      "unique": false,
+      "isSystem": false
+    }
+  ]
+}

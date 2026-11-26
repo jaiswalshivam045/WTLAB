@@ -1,0 +1,14 @@
+{
+  "name": "express-experiment",
+  "version": "1.0.0",
+  "description": "Express.js Dining Customer Management System with Unique Customer ID, Add, Update, Delete & ALTER",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
